@@ -1,14 +1,4 @@
-from fastapi import FastAPI
-from app.schemas import SaleInput, PredictionOutput
-from app.ml_model import load_model, predict
-
-app = FastAPI(title="ML Sales API", version="1.0.0")
-
-@app.on_event("startup")
-def startup_event():
-    load_model()
-
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends
 from sqlalchemy.orm import Session
 from app.schemas import SaleInput, PredictionOutput
 from app.ml_model import load_model, predict
@@ -16,8 +6,14 @@ from app.database import get_db, engine
 from app.models import Base, Sale
 from app.insights import get_insights
 from app.auth import verify_api_key
+import time
 
-Base.metadata.create_all(bind=engine)
+for i in range(10):
+    try:
+        Base.metadata.create_all(bind=engine)
+        break
+    except Exception:
+        time.sleep(2)
 
 app = FastAPI(title="ML Sales API", version="1.0.0")
 
